@@ -1,0 +1,21 @@
+{
+    "name": "omeka-s-contrib/omeka-s-cli-extension",
+    "description": "Interfaces for omeka-s-cli extension commands: commands an Omeka S module adds to omeka-s-cli",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://github.com/omeka-s-contrib/omeka-s-cli-extension",
+    "keywords": ["omeka-s", "omeka-s-cli", "cli"],
+    "require": {
+        "php": "^8.1"
+    },
+    "suggest": {
+        "laminas/laminas-servicemanager": "The service manager type in OSC\\Extension\\Omeka (provided by Omeka S)",
+        "omeka/omeka-s": "The API manager type in OSC\\Extension\\Omeka (provided by Omeka S)"
+    },
+    "autoload": {
+        "psr-4": {
+            "OSC\\Extension\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}
