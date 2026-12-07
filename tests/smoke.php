@@ -30,8 +30,8 @@ function check(bool $condition, string $what): void
 $definition = new class implements Definition {
     public function name(string $name): static { return $this; }
     public function description(string $description): static { return $this; }
-    public function argument(string $raw, string $description = '', mixed $default = null): static { return $this; }
-    public function option(string $raw, string $description = '', ?callable $filter = null, mixed $default = null): static { return $this; }
+    public function argument(string $spec, string $description = '', mixed $default = null): static { return $this; }
+    public function option(string $spec, string $description = '', ?callable $filter = null, mixed $default = null): static { return $this; }
     public function usage(string $text): static { return $this; }
     public function outputFormats(OutputFormat ...$formats): static { return $this; }
 };

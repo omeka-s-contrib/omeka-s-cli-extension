@@ -12,6 +12,9 @@ interface Input
      */
     public function value(string $name): mixed;
 
-    /** All of the command's arguments and options, keyed by camelCase name. */
+    /**
+     * All of the command's arguments and options, keyed by camelCase name, in declaration order. One that
+     * was not given has its default (a switch: false; otherwise null unless declared).
+     */
     public function values(): array;
 }

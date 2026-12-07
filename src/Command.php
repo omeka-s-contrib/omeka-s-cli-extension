@@ -11,7 +11,11 @@ namespace OSC\Extension;
  * instantiated without constructor arguments.
  *
  * Lifecycle: omeka-s-cli calls configure() to learn the name, arguments and options, parses the command
- * line (adding the global options --base-path, -q, -v, --offline, --color), then calls execute().
+ * line (adding the global options --base-path, -q, -v, --offline, --color; omeka-s-cli handles those,
+ * and Input holds only the command's own), then calls execute().
+ *
+ * This interface never gains a required method: new hooks come as separate, optional interfaces. The
+ * other interfaces are implemented by omeka-s-cli and may gain methods in a minor release.
  */
 interface Command
 {
@@ -21,8 +25,8 @@ interface Command
     /**
      * Run the command.
      *
-     * @return int The exit code: 0 for success. An exception thrown from here is printed as an error
-     *             and exits non-zero.
+     * @return int The exit code: 0 for success. An exception thrown from here prints its message as an
+     *             error (the trace only with --debug) and exits 255.
      */
     public function execute(Input $input, Context $context): int;
 }

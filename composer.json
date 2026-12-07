@@ -5,8 +5,18 @@
     "license": "MIT",
     "homepage": "https://github.com/omeka-s-contrib/omeka-s-cli-extension",
     "keywords": ["omeka-s", "omeka-s-cli", "cli"],
+    "authors": [
+        {
+            "name": "Frederic Lamsens",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/omeka-s-contrib/omeka-s-cli-extension/issues",
+        "source": "https://github.com/omeka-s-contrib/omeka-s-cli-extension"
+    },
     "require": {
-        "php": "^8.1"
+        "php": "^8.2"
     },
     "suggest": {
         "laminas/laminas-servicemanager": "The service manager type in OSC\\Extension\\Omeka (provided by Omeka S)",
