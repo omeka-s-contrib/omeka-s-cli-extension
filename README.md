@@ -4,7 +4,7 @@ Interfaces for **extension commands**: commands an Omeka S module adds to
 [omeka-s-cli](https://github.com/GhentCDH/Omeka-S-Cli). While the module is active, its commands appear in
 `omeka-s-cli` next to the built-in ones, with `--help`, the global options and the same output rules.
 
-The package holds interfaces and one enum, no code. omeka-s-cli implements them; your module only
+The package holds interfaces and two enums, no code. omeka-s-cli implements them; your module only
 implements `OSC\Extension\Command`.
 
 ## Install
@@ -59,6 +59,7 @@ In your module's `config/module.config.php`:
 return [
     // ...
     'omeka_s_cli' => [
+        'api' => '^0.1',
         'commands' => [
             \CodeSnippets\Cli\ListCommand::class,
         ],
@@ -66,9 +67,22 @@ return [
 ];
 ```
 
-Omeka S merges only the configuration of active modules, so a disabled or uninstalled module adds no
-commands. The configuration holds class names only: the command classes are never loaded in the web
-interface.
+- `commands`: the command classes, a list of class names.
+- `api` (optional): a Composer version constraint on this package. When the omeka-s-cli in use provides a
+  version outside it, all of the module's commands are left out with a warning. As in Composer, `^0.1`
+  allows 0.1.x but not 0.2.
+
+omeka-s-cli reads this from each active module's own configuration, so a disabled or uninstalled module
+adds no commands, and each module's `api` applies to its own commands only. The configuration holds class
+names only: the command classes are never loaded in the web interface.
+
+A command omeka-s-cli can't use is left out with a warning on stderr, and everything else keeps working:
+a class that is missing, doesn't implement `Command` or can't be created, a definition it refuses, a name
+in the wrong form or with a prefix omeka-s-cli uses, a name an earlier module took, or a flag a global option
+uses. When you type the name of a command that was left out, "Command … not found" says why, as long as the
+name has the `prefix:name` form with a prefix omeka-s-cli doesn't use; others are only in the warnings.
+omeka-s-cli's [documentation](https://ghentcdh.github.io/Omeka-S-Cli/extensions/) has a complete example
+module.
 
 ## Declare it: `Definition`
 
