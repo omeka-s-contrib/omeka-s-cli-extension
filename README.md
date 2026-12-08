@@ -74,13 +74,15 @@ interface.
 
 `configure()` gets a `Definition`; every method returns it, so calls chain.
 
-- `name('prefix:name')`: the prefix must not be one of omeka-s-cli's own (`module:`, `core:`, `item:`, …).
+- `name('prefix:name')`: two words joined by one `:`, each a lowercase letter followed by lowercase letters
+  and digits, in parts joined by single hyphens (`code-snippet:list`), the form of omeka-s-cli's own
+  commands. The prefix must not be one of omeka-s-cli's own (`module:`, `core:`, `item:`, …).
 - `description('…')`: one line, shown in the command list and in `--help`.
 - `argument($spec, $description, $default)`: positional, read in the order declared.
   - `'<file>'` required, `'[file]'` optional (then `$default`), `'<files...>'` / `'[files...]'` repeat (a list);
     only the last argument may repeat. Declare the required arguments first.
-  - The name must differ from omeka-s-cli's own option names: `help`, `version`, `verbose`, `verbosity`,
-    `basePath`, `quiet`, `offline`, `color`, and `json`, `table`, `csv` when the command offers them.
+  - The name must differ from `help` and `version`, and from `json`, `table` and `csv` when the command
+    offers them.
 - `option($spec, $description, $filter, $default)`: never required; one that is not given has its default.
   - `'-f --force'` a switch: `true` when given, `false` when not (a filter or default is not used).
   - `'--level <n>'` a value, which must follow when the option is given.
@@ -88,9 +90,9 @@ interface.
   - One value per option (`'<n...>'` is refused). A flag is a plain name: `--no-cache` is the switch
     `noCache`, `true` when given.
   - `$filter` converts a given value (`'intval'`); it may throw to refuse it, and the message is printed.
-  - Flags omeka-s-cli already uses are refused: `-h --help`, `-V --version`, `-v --verbose`, `--verbosity`,
-    `-b --base-path`, `-q --quiet`, `--offline`, `--color`, `--debug`, `--skip-extensions`, and the format
-    flags the command offers (`-j`, `-t`, `-c`).
+  - Flags omeka-s-cli already uses are refused: `-h --help`, `-V --version`, the global options
+    (`-b --base-path`, `--color`, `--debug`, `--offline`, `--skip-extensions`, `--verbosity`, `-q --quiet`,
+    `-v --verbose`, and the hidden `--nested`), and the format flags the command offers (`-j`, `-t`, `-c`).
 - `usage('…')`: an example invocation for `--help`; call it again for more.
 - `outputFormats(OutputFormat::Table, …)`: the formats the command offers; each adds its flag
   (`-j --json`, `-t --table`, `-c --csv`).
@@ -114,14 +116,34 @@ already took) is left out with a warning; everything else keeps working.
 - `omeka()`: the running Omeka S (`Omeka`): installed, bootstrapped, with administrator rights, started on
   the first call. `getServiceManager()` holds Omeka's services and your module's own, `getApi()` is
   Omeka's API manager, `getPath()` the Omeka S root.
+- `isOffline()`: whether the user asked not to contact remote services (see Offline mode).
 
 ## Messages: `Reporter`
 
-Messages go to **stderr**, one line per call, so they never mix with the data on stdout.
-`note()` a step, `info()` detail, `success()` an outcome, `warning()` something that did not stop the
-command, `error()` an error, `debug()` only with `-v`, and `section($title, $detail, $status)` a heading.
-`-q` leaves only errors. Colour marks status only, and is off when stderr is not a terminal, with
-`NO_COLOR`, or with `--color never`.
+Messages go to **stderr**, one line per call, so they never mix with the data on stdout. Each is shown
+from a `Verbosity` level on:
+
+| Method | For | Shown from |
+|---|---|---|
+| `error()` | an error | always, also with `-q` |
+| `warning()` | something that did not stop the command | `Outcomes` |
+| `success()` | an outcome | `Outcomes` |
+| `note()` | a step | `Outcomes` |
+| `section($title, $detail, $status)` | a heading | `Outcomes` |
+| `info()` | detail | `Detail`, the default |
+| `debug()` | debug output | `Debug` (`-vv`) |
+
+The levels, least to most: `Quiet` (`-q`), `Outcomes`, `Detail` (the default), `Verbose` (`-v`),
+`Debug` (`-vv`). `isVerbose(Verbosity::Debug)` tells whether the run is at least that verbose, e.g.
+before collecting detail only `debug()` would show. A later release may add a level, so never `match`
+every case without a `default` arm. Colour marks status only, and is off when stderr is not a terminal,
+with `NO_COLOR`, or with `--color never`.
+
+## Offline mode
+
+`--offline` (or `OMEKA_S_CLI_OFFLINE=1`) asks omeka-s-cli not to contact remote services.
+`$context->isOffline()` tells your command; one that calls a remote service of its own should honour it:
+skip the call, or fail with a clear message.
 
 ## Data: `Output`
 
@@ -145,9 +167,17 @@ The package follows semantic versioning; before 1.0, a minor release (0.2) may b
 
 - `Command`, the interface your module implements, never gains a required method: new hooks come as
   separate, optional interfaces.
-- The other interfaces are implemented by omeka-s-cli and may gain methods in a minor release; a test
-  double that implements one may need them added.
+- The other interfaces are implemented by omeka-s-cli and may gain methods in any release; a test double
+  that implements one may need them added.
 - Later releases may add global options. A command whose flag then clashes is left out with a warning.
+
+## Changes
+
+- 0.1.1: `Verbosity`, `Reporter::isVerbose()`, `Context::isOffline()`. An argument may now be named like a
+  global option (`verbose`, `offline`, …): only `help` and `version` (and the format names) are reserved.
+  Command names follow one form (lowercase words joined by one `:`). The documented `-v` is now `-vv` for
+  `debug()`, and the list of taken flags includes `--nested`.
+- 0.1.0: the first release.
 
 ## License
 
