@@ -24,13 +24,18 @@ interface Definition
     /**
      * A positional argument, read in the order declared.
      *
-     * @param string $spec    '<file>' required, '[file]' optional; '<files...>' and '[files...]' repeat
-     *                        (the value is a list), and only the last argument may repeat. Declare the
-     *                        required arguments before the optional ones. The name must differ from
-     *                        help and version, and from json, table and csv when the command offers them.
-     * @param mixed  $default Value when an optional argument is left out.
+     * @param string        $spec    '<file>' required, '[file]' optional; '<files...>' and '[files...]'
+     *                               repeat (the value is a list), and only the last argument may repeat.
+     *                               Declare the required arguments before the optional ones. The name must
+     *                               differ from help and version, and from json, table and csv when the
+     *                               command offers them.
+     * @param callable|null $filter  Converts the given value, e.g. 'intval'; it may throw to refuse the value
+     *                               (the message is printed as an error). For a repeating argument it
+     *                               converts each value. Not used for the default of an optional argument
+     *                               left out.
+     * @param mixed         $default Value when an optional argument is left out.
      */
-    public function argument(string $spec, string $description = '', mixed $default = null): static;
+    public function argument(string $spec, string $description = '', ?callable $filter = null, mixed $default = null): static;
 
     /**
      * An option. Options are never required: one that is not given has its default.

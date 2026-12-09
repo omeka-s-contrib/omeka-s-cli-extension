@@ -19,7 +19,7 @@
         "php": "^8.2"
     },
     "suggest": {
-        "laminas/laminas-servicemanager": "The service manager type in OSC\\Extension\\Omeka (provided by Omeka S)",
+        "laminas/laminas-servicemanager": "The service locator type in OSC\\Extension\\Omeka (provided by Omeka S)",
         "omeka/omeka-s": "The API manager type in OSC\\Extension\\Omeka (provided by Omeka S)"
     },
     "autoload": {

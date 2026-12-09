@@ -59,7 +59,7 @@ In your module's `config/module.config.php`:
 return [
     // ...
     'omeka_s_cli' => [
-        'api' => '^0.1',
+        'api' => '^0.2',
         'commands' => [
             \CodeSnippets\Cli\ListCommand::class,
         ],
@@ -69,8 +69,8 @@ return [
 
 - `commands`: the command classes, a list of class names.
 - `api` (optional): a Composer version constraint on this package. When the omeka-s-cli in use provides a
-  version outside it, all of the module's commands are left out with a warning. As in Composer, `^0.1`
-  allows 0.1.x but not 0.2.
+  version outside it, all of the module's commands are left out with a warning. As in Composer, `^0.2`
+  allows 0.2.x but not 0.3.
 
 omeka-s-cli reads this from each active module's own configuration, so a disabled or uninstalled module
 adds no commands, and each module's `api` applies to its own commands only. The configuration holds class
@@ -92,9 +92,11 @@ module.
   and digits, in parts joined by single hyphens (`code-snippet:list`), the form of omeka-s-cli's own
   commands. The prefix must not be one of omeka-s-cli's own (`module:`, `core:`, `item:`, …).
 - `description('…')`: one line, shown in the command list and in `--help`.
-- `argument($spec, $description, $default)`: positional, read in the order declared.
+- `argument($spec, $description, $filter, $default)`: positional, read in the order declared.
   - `'<file>'` required, `'[file]'` optional (then `$default`), `'<files...>'` / `'[files...]'` repeat (a list);
     only the last argument may repeat. Declare the required arguments first.
+  - `$filter` converts a given value (`'intval'`), each value of a repeating argument; it may throw to refuse
+    it, and the message is printed. A left-out optional argument gets `$default` as is.
   - The name must differ from `help` and `version`, and from `json`, `table` and `csv` when the command
     offers them.
 - `option($spec, $description, $filter, $default)`: never required; one that is not given has its default.
@@ -128,8 +130,9 @@ already took) is left out with a warning; everything else keeps working.
 - `reporter()`: messages for the user (`Reporter`).
 - `output()`: the command's result (`Output`).
 - `omeka()`: the running Omeka S (`Omeka`): installed, bootstrapped, with administrator rights, started on
-  the first call. `getServiceManager()` holds Omeka's services and your module's own, `getApi()` is
-  Omeka's API manager, `getPath()` the Omeka S root.
+  the first call. `getServiceManager()` holds Omeka's services and your module's own (a Laminas
+  `ServiceLocatorInterface`: `get()`, `has()`), `getApi()` is Omeka's API manager, `getPath()` the Omeka S
+  root.
 - `isOffline()`: whether the user asked not to contact remote services (see Offline mode).
 
 ## Messages: `Reporter`
@@ -175,6 +178,19 @@ Return 0 for success, or a non-zero exit code to fail. An exception thrown from 
 message as an error (the trace only with `--debug`) and exits 255. Code that must know it runs inside
 omeka-s-cli can test `defined('OMEKA_S_CLI_VERSION')`.
 
+## Conventions
+
+Commands feel like omeka-s-cli's own when they follow its habits:
+
+- **Not found:** look a resource up with `getApi()->read()` (by ID, or by a unique field such as the email),
+  and say "… was not found." yourself rather than passing on Omeka's "entity with criteria … not found".
+- **`--ignore-not-found`:** when given, a missing resource is a warning ending in "Nothing to do." and exit 0.
+- **Exit codes:** 0 for success, also with warnings; 1 when a check finds problems (an integrity check, a
+  validation); an exception exits 255.
+
+omeka-s-cli's [documentation](https://ghentcdh.github.io/Omeka-S-Cli/extensions/) has an example command
+that does all three.
+
 ## Versions
 
 The package follows semantic versioning; before 1.0, a minor release (0.2) may break the API.
@@ -187,6 +203,9 @@ The package follows semantic versioning; before 1.0, a minor release (0.2) may b
 
 ## Changes
 
+- 0.2.0: `Omeka::getServiceManager()` returns Laminas' `ServiceLocatorInterface` instead of the concrete
+  `ServiceManager` (a test double no longer needs laminas-servicemanager's class). `Definition::argument()`
+  takes a `$filter`, third like in `option()`. A module declaring `'api' => '^0.1'` needs `'^0.2'`.
 - 0.1.1: `Verbosity`, `Reporter::isVerbose()`, `Context::isOffline()`. An argument may now be named like a
   global option (`verbose`, `offline`, …): only `help` and `version` (and the format names) are reserved.
   Command names follow one form (lowercase words joined by one `:`). The documented `-v` is now `-vv` for
